@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Fachleistungs-App</title>
+<meta name="claude:search" content="Persönlicher Stundentracker für Fachleistungsstunden. Eine Sonne wandert über einen Bogen zur Zielmarke. Man trägt Arbeitstage, Urlaub und Krankheit ein und sieht die eigene Quote auf einer Skala mit Ampelfarben, die Verteilung der Arbeitszeit, offene Stunden und den Wochenverlauf. Enthält keine Klientendaten.">
+<style>
+/* Nunito, SIL Open Font License 1.1 */
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url("nunito.woff2") format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#d9ead0,#10231d);--card:light-dark(#fffefb,#1b332b);--soft:light-dark(#edf4e8,#274238);--ink:light-dark(#17352c,#f0f6ee);--dim:light-dark(#4b655b,#b0c7bb);--line:light-dark(#cddccb,#38564a);
+--btn:light-dark(#17503f,#ffd45e);--btnink:light-dark(#fff,#17352c);
+--gut:light-dark(#22774a,#6fd596);--knapp:light-dark(#855a00,#ffd05c);--niedrig:light-dark(#b8372a,#ff9385);--gelb:light-dark(#f4b62c,#ffc845);--rot:light-dark(#e2614f,#f27c69);--gruen:light-dark(#3fa268,#5cc486);
+--sonst:light-dark(#f4b62c,#ffc845);--weg:light-dark(#9a8bc4,#b3a5dc);
+--sky:light-dark(#d5e9f2,#16324a);--h1:light-dark(#aed39f,#1c4a3a);--h2:light-dark(#8fc083,#173d30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-s=gut]{--sky:light-dark(#aee0f2,#12405c)}[data-s=knapp]{--sky:light-dark(#ffe1a3,#4a3a20)}[data-s=niedrig]{--sky:light-dark(#ffcdbb,#51292d)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:16px 0}
+header .w{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+h1{font-size:22px;font-weight:800;margin:0}
+nav{display:flex;gap:4px;background:var(--card);border-radius:99px;padding:4px}
+nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;padding:8px 16px;border-radius:99px}
+nav a[aria-current]{background:var(--btn);color:var(--btnink)}
+#hero{background:var(--sky);transition:background .6s;position:relative;overflow:clip}
+#hero.plain{background:none}
+h2{font-size:clamp(27px,4.4vw,42px);line-height:1.1;font-weight:800;margin:0 0 8px;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:21px;font-weight:800;margin:0 0 14px;line-height:1.25}
+p{margin:0;max-width:62ch}.dim{color:var(--dim)}.small{font-size:15px}
+.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;padding-top:26px}
+.top .dim{color:var(--ink)}
+.arc{position:relative;max-width:660px;margin:14px auto 0;z-index:1}
+.arc svg{display:block;width:100%;overflow:visible}
+.read{position:absolute;left:0;right:0;bottom:17%;text-align:center}
+.read b{display:block;font-size:clamp(50px,11.5vw,104px);line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.read span{font-size:clamp(16px,2.6vw,21px);font-weight:800;color:var(--ink)}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(120px,19vw,210px);display:block}
+.facts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;padding-block:6px 26px}
+.facts div{background:var(--card);border-radius:22px;padding:16px 20px}
+.facts b{display:block;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+main{padding-bottom:70px}
+.stack2{display:grid;gap:18px;padding-top:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
+.card{background:var(--card);border-radius:26px;padding:clamp(20px,3vw,28px)}
+label{display:block;font-size:15px;font-weight:600;color:var(--dim)}
+input,select,textarea{display:block;width:100%;height:48px;margin-top:5px;padding:0 14px;font:600 17px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:2px solid transparent;border-radius:14px}
+textarea{height:96px;padding:10px 14px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--btn);outline:0}
+button{min-height:46px;padding:0 20px;font:700 17px Nunito,system-ui,sans-serif;border:0;border-radius:99px;background:var(--soft);color:var(--ink);cursor:pointer}
+button.main{background:var(--btn);color:var(--btnink)}button:disabled{opacity:.55;cursor:default}
+button.plain{background:none;padding:0 9px;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg{display:flex;background:var(--card);border-radius:99px;padding:4px}.seg button{background:none;min-height:42px;padding:0 17px}.seg [aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.gut{color:var(--gut)}.knapp{color:var(--knapp)}.niedrig{color:var(--niedrig)}
+#note{background:var(--card);border-radius:20px;padding:16px 20px;margin-top:20px;font-weight:700}
+form{display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+form .full{grid-column:1/-1}.btns{display:flex;flex-wrap:wrap;gap:10px}
+.msg{font-weight:700}.msg:empty{display:none}
+.split{display:flex;gap:4px;height:44px;margin-bottom:18px}.split i{display:block;border-radius:12px}.split:empty{background:var(--soft);border-radius:12px}
+.leg{display:grid;gap:10px}.leg div{display:grid;grid-template-columns:18px 1fr auto 4.2em;gap:10px;align-items:center}.leg i{width:18px;height:18px;border-radius:6px}.leg b{font-weight:800}.leg div>:last-child{text-align:end}
+.weeks{display:flex;gap:6px;height:170px;align-items:end;position:relative;margin-bottom:30px}
+.weeks div{flex:1;position:relative;height:100%;display:flex;align-items:end}
+.weeks i{display:block;width:100%;border-radius:8px;background:var(--gruen)}.weeks .knapp i{background:var(--gelb)}.weeks .niedrig i{background:var(--rot)}
+.weeks small{position:absolute;bottom:-25px;left:0;right:0;text-align:center;font-size:14px;color:var(--dim)}
+.weeks hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:3px dashed var(--ink)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:start;font-size:15px;font-weight:700;color:var(--dim)}td,th{padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}tbody tr:last-child td{border:0}td:last-child{text-align:end}
+fieldset{border:0;padding:0;margin:0}legend{font-size:15px;font-weight:600;color:var(--dim);padding:0 0 6px}
+.chk{display:flex;flex-wrap:wrap;gap:6px}.chk label{display:flex;align-items:center;justify-content:center;min-width:52px;height:46px;border-radius:99px;background:var(--soft);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}.chk input{position:absolute;opacity:0;width:1px;height:1px}.chk label:has(:checked){background:var(--btn);color:var(--btnink)}.chk label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.toast{position:fixed;z-index:9;bottom:16px;left:16px;right:16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);font-weight:700;border-radius:99px;padding:5px 12px 5px 22px;min-height:54px;display:flex;justify-content:space-between;align-items:center}.toast button{color:var(--bg)}
+#sun,#arcs path{transition:transform .8s}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.hide{display:none}.weeks{gap:4px}.weeks div:nth-child(even) small{display:none}td .plain{padding:0 4px}table{font-size:15px}.goalt{font-size:24px!important}}
+</style></head><body>
+<div id="hero" class="plain"><header><div class="w"><h1>Fachleistungs-App</h1>
+<nav aria-label="Ansichten"><a href="#stunden">Meine Stunden</a><a href="#einstellung">Einstellungen</a></nav></div></header>
+<div id="sky" hidden><svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 95C160 20 330 25 520 88S900 150 1200 40V200H0Z" fill="var(--h1)"/><path d="M0 150C220 85 420 170 640 130S1010 70 1200 128V200H0Z" fill="var(--h2)"/><path d="M0 182C260 150 520 200 760 176S1080 160 1200 180V201H0Z" fill="var(--bg)"/></svg>
+<div class="w"><div class="top"><div><h2 id="headline"></h2><p class="dim" id="sub"></p></div>
+<div class="seg" id="per" role="group" aria-label="Zeitraum"><button data-p="woche">Woche</button><button data-p="monat">Monat</button><button data-p="jahr">Jahr</button></div></div>
+<div class="arc"><svg viewBox="0 0 660 350" aria-hidden="true"><g id="arcs" fill="none" stroke-width="26"></g><g id="sun"></g></svg><div class="read"><b id="rate"></b><span id="word"></span></div></div>
+<div class="facts" id="facts"></div></div></div></div>
+<main>
+<div class="w"><div id="note" role="status">Deine Stunden werden geladen.</div></div>
+<section id="v-stunden" hidden><div class="w stack2">
+ <div class="two">
+  <div class="card"><h3 id="ftitle">Arbeitstag eintragen</h3><form id="f">
+   <label class="full">Datum<input type="date" id="e-date" required></label>
+   <label>Fachleistungsstunden<input id="e-fls" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="0"></label>
+   <label>Sonstige Arbeitszeit<input id="e-other" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="0"></label>
+   <p class="full small dim">Sonstige Arbeitszeit ist alles ohne Klientenkontakt, zum Beispiel Dokumentation, Fahrt und Team.</p>
+   <p class="full msg small" id="fmsg" role="status"></p><div class="full"><button class="main">Speichern</button></div></form></div>
+  <div class="card"><h3>Urlaub, Krankheit oder Feiertag</h3><form id="a">
+   <label>Art<select id="a-type"><option value="urlaub">Urlaub</option><option value="krank">Krankheit</option><option value="feiertag">Feiertag</option></select></label>
+   <label>Stunden pro Tag<input id="a-hours" type="number" min="0.25" max="24" step="any" required></label>
+   <label>Von<input type="date" id="a-from" required></label><label>Bis<input type="date" id="a-to" required></label>
+   <p class="full small dim">Es werden nur deine Arbeitstage eingetragen.</p>
+   <p class="full msg small" id="amsg" role="status"></p><div class="full"><button class="main">Speichern</button></div></form></div>
+ </div>
+ <div class="two">
+  <div class="card"><h3>So verteilt sich deine Arbeitszeit</h3><div class="split" id="split"></div><div class="leg" id="leg"></div></div>
+  <div class="card"><h3>Quote der letzten 12 Wochen</h3><div class="weeks" id="weeks"></div><p class="small dim">Die Linie zeigt das Ziel. Die Zahlen sind Kalenderwochen.</p></div>
+ </div>
+ <div class="card"><h3>Eingetragene Tage</h3><p class="dim" id="none">Noch nichts eingetragen.</p><table id="tab"><thead><tr><th>Datum</th><th>Fachl.</th><th>Sonst.</th><th>Abwesend</th><th></th></tr></thead><tbody id="list"></tbody></table><button class="plain" id="more">Mehr anzeigen</button></div>
+</div></section>
+<section id="v-einstellung" hidden><div class="w stack2">
+ <div style="padding-top:12px"><h2 id="shead"></h2><p class="dim" id="sintro"></p></div>
+ <div class="card"><form id="s">
+  <label>Wochenstunden laut Vertrag<input id="s-weekly" type="number" min="1" max="60" step="0.25" required></label>
+  <label>Ziel-Quote in Prozent<input id="s-target" type="number" min="1" max="100" step="0.5" required></label>
+  <label>Gelb bis so viele Punkte unter dem Ziel<input id="s-margin" type="number" min="0" max="50" step="0.5" required></label>
+  <label>Erfassung beginnt am<input id="s-since" type="date" required></label>
+  <fieldset class="full"><legend>Meine Arbeitstage</legend><div class="chk" id="wd"></div></fieldset>
+  <label class="full">Urlaub, Krankheit und Feiertage<select id="s-absence"><option value="zaehlt">zählen als Arbeitszeit, die Quote muss trotzdem erreicht werden</option><option value="senkt">senken die Arbeitszeit, aus der die Quote berechnet wird</option></select></label>
+  <p class="full small dim">Ab dem Beginn der Erfassung rechnet die App dein Soll. Tage seitdem kannst du nachtragen.</p>
+  <p class="full msg small" id="smsg" role="status"></p><div class="full"><button class="main">Speichern</button></div></form></div>
+ <div class="card" id="backup"><h3>Sicherung und Umzug</h3><p id="bwhere"></p>
+  <div class="btns" style="margin:16px 0 20px"><button id="b-save" class="main">Sicherung herunterladen</button><button id="b-copy">Sicherung kopieren</button></div>
+  <form id="b"><label class="full">Sicherungsdatei auswählen<input type="file" id="b-file" accept=".json,application/json" style="padding-top:9px"></label>
+  <label class="full">oder kopierte Sicherung hier einfügen<textarea id="b-text" spellcheck="false"></textarea></label>
+  <p class="full small dim">Vorhandene Tage mit gleichem Datum werden ersetzt, alle anderen bleiben.</p>
+  <p class="full msg small" id="bmsg" role="status"></p><div class="full"><button class="main">Übernehmen</button></div></form></div>
+</div></section>
+</main>
+<div class="toast" id="toast" role="status" hidden><span></span><button class="plain">Rückgängig</button></div>
+<script src="calc.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+const n=(x,d=2)=>x.toLocaleString('de-DE',{maximumFractionDigits:d}),h=x=>n(x)+' Std.',num=x=>typeof x==='number'&&isFinite(x)?x:0;
+const pc=x=>(Math.floor(x*1000+1e-6)/10).toLocaleString('de-DE',{minimumFractionDigits:1})+' %';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dt=d=>d.split('-').reverse().join('.'),DAY=/^\d{4}-\d\d-\d\d$/,ABS={urlaub:'Urlaub',krank:'Krankheit',feiertag:'Feiertag'};
+const WORD={gut:'Ziel erreicht',knapp:'Knapp unter dem Ziel',niedrig:'Deutlich unter dem Ziel',leer:'Noch keine Arbeitszeit erfasst'};
+const BASE={weekly:0,workdays:[0,1,2,3,4],target:.64,margin:.06,since:today(),absence:'zaehlt'};
+const LOCAL=false; // true: Einträge liegen nur in diesem Browser (Version für GitHub)
+let col=null,set=null,days=new Map,period='monat',shown=14,undo=null,timer,ready=false;
+try{period=localStorage.getItem('fls-zeitraum')||period}catch{}
+if(!['woche','monat','jahr'].includes(period))period='monat';
+const entries=()=>[...days.values()].flatMap(d=>[{date:d.date,type:'fls',hours:num(d.fls)},{date:d.date,type:'sonst',hours:num(d.sonst)},...(ABS[d.absent]?[{date:d.date,type:d.absent,hours:num(d.absentHours)}]:[])].filter(e=>e.hours>0));
+function draw(){
+ if(!set)return;const E=entries(),t=today(),P=Calc.period(period,t),r=Calc.personal(E,set,P,t),nm={woche:['dieser Woche','diese Woche'],monat:['diesem Monat','diesen Monat'],jahr:['diesem Jahr','dieses Jahr']}[period];
+ $('headline').textContent=r.open>.004?`Noch ${h(Math.ceil(r.open*4-1e-6)/4)} Fachleistung in ${nm[0]} offen`:r.goal>0?`Stundenziel für ${nm[1]} erreicht`:`Kein Stundenziel in ${nm[0]}`;
+ $('sub').textContent=`${n(set.weekly)} Wochenstunden, Zeitraum ${dt(P.from<set.since?set.since:P.from)} bis ${dt(P.to)}`;
+ $('rate').textContent=r.rate===null?'–':pc(r.rate);$('word').textContent=WORD[r.status];
+ const g=set.target*100,m=Math.max(0,g-set.margin*100);
+ $('hero').dataset.s=r.status;
+ const pt=(x,R=290)=>[330-R*Math.cos(Math.PI*x/100),330-R*Math.sin(Math.PI*x/100)].map(v=>v.toFixed(1)).join(' '),seg=(a,b,c)=>b-a>1?`<path d="M${pt(a?a+.4:0)}A290 290 0 0 1 ${pt(b<100?b-.4:100)}" stroke="var(--${c})"/>`:'';
+ const[gx,gy]=pt(g,226).split(' '),[ga,gb]=[pt(g,272),pt(g,308)];
+ $('arcs').innerHTML=seg(0,m,'rot')+seg(m,g,'gelb')+seg(g,100,'gruen')+`<path d="M40 330v.1" stroke="var(--${m>1?'rot':'gelb'})" stroke-linecap="round"/>${g<99?'<path d="M620 330v.1" stroke="var(--gruen)" stroke-linecap="round"/>':''}<path d="M${ga}L${gb}" stroke="var(--ink)" stroke-width="6"/><text class="goalt" x="${gx}" y="${gy}" text-anchor="middle" stroke="none" fill="var(--ink)" font-size="19" font-weight="800">Ziel ${n(g)} %</text>`;
+ const[sx,sy]=pt((r.rate||0)*100).split(' ');
+ $('sun').innerHTML=r.rate===null?'':`<g transform="translate(${sx} ${sy})">${Array.from({length:12},(_,i)=>`<path d="M0-27V-34" transform="rotate(${i*30})" stroke="#ffb400" stroke-width="5" stroke-linecap="round"/>`).join('')}<circle r="20" fill="#ffcf3f" stroke="#fff" stroke-width="5"/></g>`;
+ const bal=Math.round(r.balance*100)/100;
+ $('facts').innerHTML=[[h(r.fls),`Fachleistung, Ziel sind ${h(Math.round(r.goal*10)/10)}`],[h(r.worked),'gearbeitet, mit Fachleistung'],[(bal<0?'−':'+')+h(Math.abs(bal)),`gegenüber dem Soll von ${h(r.soll)} bis heute, Abwesenheit eingerechnet`]].map(([a,b])=>`<div><b>${a}</b><span class="small dim">${b}</span></div>`).join('');
+ document.querySelectorAll('#per button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===period));
+ const all=r.worked+r.absent,parts=[['Fachleistung',r.fls,'gruen'],['Sonstige Arbeitszeit',r.other,'sonst'],['Urlaub, Krankheit, Feiertage',r.absent,'weg']];
+ $('split').innerHTML=all?parts.filter(p=>p[1]).map(p=>`<i style="width:${p[1]/all*100}%;background:var(--${p[2]})"></i>`).join(''):'';
+ $('leg').innerHTML=parts.map(p=>`<div><i style="background:var(--${p[2]})"></i><span>${p[0]}</span><b>${h(p[1])}</b><span class="dim">${all?pc(p[1]/all):'–'}</span></div>`).join('');
+ const mon=Calc.add(t,-Calc.weekday(t)),kw=d=>{const th=Calc.add(d,3);return Math.floor((Date.parse(th)-Date.parse(th.slice(0,4)+'-01-01'))/864e5/7)+1};
+ $('weeks').innerHTML=Array.from({length:12},(_,i)=>{const f=Calc.add(mon,(i-11)*7),x=Calc.personal(E,set,{from:f,to:Calc.add(f,6)},t);return`<div class="${x.status}" title="KW ${kw(f)}: ${x.rate===null?'keine Daten':pc(x.rate)}"><i style="height:${(x.rate||0)*100}%"></i><small>${kw(f)}</small></div>`}).join('')+`<hr style="bottom:${g}%">`;
+ const l=[...days.values()].sort((a,b)=>b.date.localeCompare(a.date));
+ $('none').hidden=!!l.length;$('tab').hidden=!l.length;$('more').hidden=l.length<=shown;
+ $('list').innerHTML=l.slice(0,shown).map(d=>`<tr><td>${dt(d.date).slice(0,6)}<span class="hide">${d.date.slice(0,4)}</span></td><td>${n(num(d.fls))}</td><td>${n(num(d.sonst))}</td><td>${ABS[d.absent]?ABS[d.absent]+', '+n(num(d.absentHours)):''}</td><td><button class="plain" data-edit="${d.date}">Ändern</button><button class="plain" data-del="${d.date}">Löschen</button></td></tr>`).join('')}
+function view(){const v=!set||location.hash==='#einstellung'?'einstellung':'stunden';if(!ready)return;for(const x of['stunden','einstellung']){if(x===v&&$('v-'+x).hidden)scrollTo(0,0);$('v-'+x).hidden=x!==v}$('sky').hidden=v!=='stunden';$('hero').classList.toggle('plain',v!=='stunden');document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('backup').querySelector('h3').textContent=set?'Sicherung und Umzug':'Schon Daten vorhanden?';$('b-save').parentNode.hidden=!set;$('shead').textContent=set?'Meine Einstellungen':'Erst kurz einrichten';$('sintro').textContent=set?'':'Trag deine Wochenstunden ein und prüfe die übrigen Werte. Danach kannst du loslegen.'}
+function fillSettings(){const s=set||BASE;$('s-weekly').value=s.weekly||'';$('s-target').value=+(s.target*100).toFixed(2);$('s-margin').value=+(s.margin*100).toFixed(2);$('s-since').value=s.since;$('s-absence').value=s.absence;
+ $('wd').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map((d,i)=>`<label><input type="checkbox" id="wd-${i}" ${s.workdays.includes(i)?'checked':''}>${d}</label>`).join('');if(set)$('a-hours').value=+Calc.daily(set).toFixed(2)}
+function loadDay(){const d=days.get($('e-date').value);$('e-fls').value=d&&d.fls||'';$('e-other').value=d&&d.sonst||'';$('ftitle').textContent=d&&(d.fls||d.sonst)?'Arbeitstag ändern':'Arbeitstag eintragen'}
+function toast(text,back){undo=back;$('toast').hidden=false;$('toast').firstChild.textContent=text;$('toast').lastChild.hidden=!back;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000)}
+const say=(id,t)=>{$(id).textContent=t;$(id).classList.toggle('niedrig',!!t)};
+const FAIL='Das hat nicht geklappt, der Eintrag ist nicht gespeichert. Bitte versuch es noch einmal.';
+const put=(date,d)=>d&&(d.fls||d.sonst||d.absent)?col.doc(date).set(d):col.doc(date).delete();
+async function change(list,text,msg,form){ // list: [[Datum, neuer Tag oder null]]
+ const old=list.map(([k])=>[k,days.get(k)||null]),b=form?.querySelector('button.main');if(b)b.disabled=true;
+ try{for(const[k,d]of list)await put(k,d);toast(text,()=>change(old,'Rückgängig gemacht'));return true}
+ catch{msg?say(msg,FAIL):toast(FAIL);return false}finally{if(b)b.disabled=false}}
+$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo?.()};
+$('per').onclick=e=>{if(e.target.dataset.p){period=e.target.dataset.p;try{localStorage.setItem('fls-zeitraum',period)}catch{}draw()}};
+$('more').onclick=()=>{shown+=30;draw()};
+$('e-date').onchange=e=>{e.target.dataset.set=1;say('fmsg','');loadDay()};
+$('f').onsubmit=async e=>{e.preventDefault();say('fmsg','');if(!$('e-date').dataset.set&&$('e-date').value!==today())$('e-date').value=today();
+ const date=$('e-date').value,fls=+$('e-fls').value||0,sonst=+$('e-other').value||0,o=days.get(date)||{};
+ if(!fls&&!sonst)return say('fmsg','Bitte trag Stunden ein.');
+ if(date>today())return say('fmsg','Arbeitszeit kannst du erst eintragen, wenn sie geleistet ist.');
+ if(date<set.since)return say('fmsg','Das Datum liegt vor dem Beginn der Erfassung. Den kannst du in den Einstellungen ändern.');
+ if(fls+sonst+num(o.absentHours)>24)return say('fmsg','An diesem Tag wären es mehr als 24 Stunden.');
+ if(await change([[date,{...o,date,fls,sonst}]],dt(date)+' gespeichert','fmsg',e.target)){delete $('e-date').dataset.set;$('e-date').value=today();loadDay()}};
+$('a-from').onchange=()=>{if(!$('a-to').value||$('a-to').value<$('a-from').value)$('a-to').value=$('a-from').value};
+$('a').onsubmit=async e=>{e.preventDefault();say('amsg','');const a=$('a-from').value,b=$('a-to').value,hours=+$('a-hours').value,list=[];
+ if(b<a)return say('amsg','Das Ende liegt vor dem Beginn.');if(a<set.since)return say('amsg','Der Beginn liegt vor dem Beginn der Erfassung. Den kannst du in den Einstellungen ändern.');
+ if(b>Calc.add(a,92))return say('amsg','Bitte höchstens drei Monate auf einmal eintragen.');
+ let over=false;for(let d=a;d<=b;d=Calc.add(d,1))if(set.workdays.includes(Calc.weekday(d))){const o=days.get(d)||{};if(num(o.fls)+num(o.sonst)+hours>24)over=true;list.push([d,{...o,date:d,absent:$('a-type').value,absentHours:hours}])}
+ if(over)return say('amsg','An einem dieser Tage wären es mehr als 24 Stunden.');
+ if(!list.length)return say('amsg','In diesem Zeitraum liegt keiner deiner Arbeitstage.');
+ if(await change(list,list.length===1?'Ein Tag gespeichert':list.length+' Tage gespeichert','amsg',e.target)){$('a-from').value=$('a-to').value=''}};
+$('list').onclick=e=>{const d=e.target.dataset;if(d.del)change([[d.del,null]],dt(d.del)+' gelöscht');
+ if(d.edit){const x=days.get(d.edit);if(x.absent&&!x.fls&&!x.sonst){$('a-type').value=x.absent;$('a-hours').value=num(x.absentHours);$('a-from').value=$('a-to').value=d.edit;$('a-type').focus()}else{$('e-date').value=d.edit;$('e-date').dataset.set=1;loadDay();$('e-fls').focus()}}};
+$('s').onsubmit=async e=>{e.preventDefault();say('smsg','');const wd=[0,1,2,3,4,5,6].filter(i=>$('wd-'+i).checked);if(!wd.length)return say('smsg','Bitte mindestens einen Arbeitstag wählen.');
+ const s={weekly:+$('s-weekly').value,workdays:wd,target:+$('s-target').value/100,margin:+$('s-margin').value/100,since:$('s-since').value,absence:$('s-absence').value},first=!set,b=e.target.querySelector('.main');b.disabled=true;
+ try{await col.doc('einstellungen').set(s);set=s;fillSettings();draw();if(first)location.hash='#stunden';view();toast('Einstellungen gespeichert')}catch{say('smsg','Das hat nicht geklappt, die Einstellungen sind nicht gespeichert. Bitte versuch es noch einmal.')}finally{b.disabled=false}};
+addEventListener('hashchange',view);addEventListener('focus',()=>{if(ready&&!$('e-date').dataset.set&&!$('e-fls').value&&!$('e-other').value)$('e-date').value=today()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',[...days.values()].map(d=>({Datum:dt(d.date),Fachleistung:n(num(d.fls)),Sonstige:n(num(d.sonst)),Abwesend:ABS[d.absent]||''}))));
+const backup=()=>JSON.stringify({app:'fachleistungs-app',stand:today(),einstellungen:set,tage:[...days.values()].sort((a,b)=>a.date.localeCompare(b.date))},null,1);
+function parse(text){const o=JSON.parse(text);if(o?.app!=='fachleistungs-app'||!Array.isArray(o.tage))throw 0;
+ const hrs=x=>typeof x==='number'&&x>=0&&x<=24?x:0,s=o.einstellungen,D=x=>typeof x==='string'&&DAY.test(x)&&!isNaN(Date.parse(x));
+ const list=o.tage.filter(d=>D(d?.date)).map(d=>{const x={date:d.date,fls:hrs(d.fls),sonst:hrs(d.sonst)};if(Object.hasOwn(ABS,d.absent)&&hrs(d.absentHours)){x.absent=d.absent;x.absentHours=d.absentHours}return[d.date,x]}).filter(([,x])=>x.fls||x.sonst||x.absent);
+ const okS=s&&s.weekly>0&&s.weekly<=60&&s.target>0&&s.target<=1&&s.margin>=0&&s.margin<=.5&&D(s.since)&&Array.isArray(s.workdays)&&s.workdays.length&&s.workdays.every(i=>Number.isInteger(i)&&i>=0&&i<7);
+ return{list,conf:okS?{weekly:+s.weekly,target:+s.target,margin:+s.margin,since:s.since,workdays:[...new Set(s.workdays)],absence:s.absence==='senkt'?'senkt':'zaehlt'}:null}}
+$('b-save').hidden=!LOCAL;if(!LOCAL)$('b-copy').className='main';
+$('bwhere').textContent=LOCAL?'Deine Einträge liegen nur in diesem Browser auf diesem Gerät. Lade regelmäßig eine Sicherung herunter, sonst sind sie weg, wenn der Browser seine Daten löscht. Die Datei gehört nicht auf GitHub.':'Kopiere deine Einträge, um sie aufzuheben oder in deine Version auf GitHub zu übernehmen.';
+$('b-save').onclick=()=>{const u=URL.createObjectURL(new Blob([backup()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`fachleistung-sicherung-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+$('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('Sicherung kopiert')}catch{$('b-text').value=backup();$('b-text').select();say('bmsg','Automatisch kopieren ging nicht. Bitte kopiere den markierten Text.')}};
+$('b').onsubmit=async e=>{e.preventDefault();say('bmsg','');const f=$('b-file').files[0];let p;try{p=parse(f?await f.text():$('b-text').value)}catch{return say('bmsg','Das ist keine gültige Sicherung dieser App.')}
+ if(!set&&!p.conf)return say('bmsg','In der Sicherung fehlen die Einstellungen.');
+ const first=!set;if(first)try{await col.doc('einstellungen').set(p.conf)}catch{return say('bmsg',FAIL)}
+ if(p.list.length&&!await change(p.list,p.list.length===1?'Ein Tag übernommen':p.list.length+' Tage übernommen','bmsg',e.target))return;
+ e.target.reset();if(first)location.hash='#stunden'};
+function localStore(){const K='fls-daten';let cb;const load=()=>JSON.parse(localStorage.getItem(K)||'{}'),fire=()=>{const o=load();cb?.({docs:Object.keys(o).map(id=>({id,data:()=>o[id]})),metadata:{fromCache:false}})};
+ const write=async f=>{const o=load();f(o);localStorage.setItem(K,JSON.stringify(o));fire()};
+ addEventListener('storage',e=>{if(e.key===K)fire()});navigator.storage?.persist?.().catch(()=>{});
+ return{doc:id=>({set:d=>write(o=>{o[id]=d}),delete:()=>write(o=>{delete o[id]})}),onSnapshot:f=>{cb=f;fire()}}}
+const note=t=>{$('note').hidden=!t;$('note').textContent=t||''};
+let restore=null;const F=()=>[...document.querySelectorAll('form input:not([type=file]),form select')],val=e=>e.type==='checkbox'?e.checked:e.value,touched={};
+addEventListener('input',e=>{touched[e.target.id]=1;window.claude?.hot?.snapshot(()=>F().filter(e=>touched[e.id]).map(e=>[e.id,val(e)]))},true);
+window.claude?.hot?.ready?.(d=>{if(Array.isArray(d)){restore=d;if(ready)back()}});
+function back(){for(const[i,b]of restore||[]){const e=$(i);if(!e)continue;if(b===!!b)e.checked=b;else e.value=b;if(i==='e-date')e.dataset.set=1}restore=null}
+(async()=>{
+ const slow=setTimeout(()=>note('Deine Stunden sind noch nicht erreichbar. Die App versucht es weiter.'),10000);
+ const gone=()=>{clearTimeout(slow);note(LOCAL?'Dieser Browser erlaubt der App kein Speichern. Bitte öffne sie außerhalb des privaten Modus.':'Speichern ist hier gerade nicht möglich. Bitte öffne die App angemeldet auf claude.ai und lade sie neu.');if(!ready)return;document.querySelectorAll('form button').forEach(b=>b.disabled=true)};
+ try{if(LOCAL)col=localStore();else{const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]),id=await user?.id();if(!db||!id)return gone();col=db.collection('data/users/'+id)}
+  col.onSnapshot(s=>{
+   const stale=s.metadata.fromCache;if(stale&&!ready)return; // erst nach bestätigter Antwort zeigen und schreiben
+   days=new Map;let conf=null;s.docs.forEach(d=>{const x=d.data();if(d.id==='einstellungen')conf=x;else if(DAY.test(d.id))days.set(d.id,{...x,date:d.id})});
+   const start=!ready,changed=JSON.stringify(conf)!==JSON.stringify(set);if(conf||!stale)set=conf?{...BASE,...conf}:null;
+   if(!stale){clearTimeout(slow);note('')}
+   if(start){ready=true;fillSettings();$('e-date').value=today();loadDay();back()}else if(changed&&document.activeElement?.form!==$('s'))fillSettings();
+   draw();view()},gone)
+ }catch{gone()}})();
+}</script></body></html>
